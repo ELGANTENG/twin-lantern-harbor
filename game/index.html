@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Lantern Harbor — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2b3a67 0%, #141b33 55%, #0b1020 100%);
+    color: #f4f6ff; min-height: 100vh; padding: 10px 14px 12px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    user-select: none; -webkit-user-select: none;
+  }
+  #topbar { width: min(1240px, 100%); display: flex; align-items: center; gap: 14px; }
+  #logo { font-size: 30px; line-height: 1; }
+  #title-block h1 { font-size: 27px; letter-spacing: .4px; }
+  #title-block h1 .gold { color: #ffd166; }
+  #title-block p { font-size: 13px; color: #aebadd; margin-top: 1px; }
+  #level-banner { margin-left: auto; text-align: right; }
+  #level-name { font-size: 19px; font-weight: 800; color: #ffd166; }
+  #level-sub { font-size: 12.5px; color: #aebadd; }
+  #hud {
+    width: min(1240px, 100%); display: flex; align-items: stretch; gap: 10px;
+  }
+  .stat {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 14px; padding: 6px 16px; text-align: center; min-width: 104px;
+  }
+  .stat .label { font-size: 10.5px; letter-spacing: 1.6px; color: #93a4cf; font-weight: 700; }
+  .stat .value { font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  #stat-remaining { background: linear-gradient(180deg, #ffd166, #ffb703); color: #3a2a00; border: none; min-width: 168px; }
+  #stat-remaining .label { color: #7a5b00; }
+  #stat-remaining .value { font-size: 27px; }
+  #stat-combo .value { color: #ff8fab; }
+  #stat-timer.danger .value { color: #ff5d73; animation: pulse .5s infinite alternate; }
+  @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+  #hud .spacer { flex: 1; }
+  button {
+    font: inherit; font-weight: 700; color: #f4f6ff; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    border-radius: 14px; padding: 8px 16px; transition: transform .08s, background .15s;
+  }
+  button:hover { background: rgba(255,255,255,.2); transform: translateY(-1px); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .38; cursor: default; transform: none; }
+  button.primary { background: linear-gradient(180deg, #06d6a0, #05a87e); border: none; color: #04241b; font-size: 17px; padding: 12px 30px; border-radius: 16px; }
+  button.gold { background: linear-gradient(180deg, #ffd166, #ffb703); border: none; color: #3a2a00; }
+  #btn-hint { font-size: 16px; }
+  #timer-track { width: min(1240px, 100%); height: 9px; border-radius: 5px; background: rgba(255,255,255,.12); overflow: hidden; }
+  #timer-fill { height: 100%; width: 100%; border-radius: 5px; background: linear-gradient(90deg, #06d6a0, #ffd166); transition: width .2s linear; }
+  #timer-fill.low { background: linear-gradient(90deg, #ef476f, #ff8500); }
+  #stage { position: relative; width: min(1240px, 100%); }
+  #game-canvas {
+    display: block; width: 100%; height: auto; border-radius: 20px;
+    background: #0e1730; box-shadow: 0 18px 50px rgba(0,0,0,.55); cursor: crosshair;
+  }
+  .overlay {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8,12,28,.45); border-radius: 20px; z-index: 5;
+  }
+  .overlay[hidden] { display: none; }
+  .card {
+    background: linear-gradient(180deg, rgba(27,36,66,.97), rgba(16,22,44,.97));
+    border: 1px solid rgba(255,209,102,.45); border-radius: 22px;
+    padding: 24px 34px; text-align: center; max-width: 760px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.6);
+  }
+  .card h2 { font-size: 34px; margin-bottom: 6px; }
+  .card h2 .gold { color: #ffd166; }
+  .card p { color: #c3cdea; font-size: 15px; line-height: 1.45; }
+  .card .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  #menu-card { width: min(720px, 94%); padding: 20px 30px; }
+  #mode-row { display: flex; gap: 10px; justify-content: center; margin: 14px 0 4px; }
+  .mode-btn { padding: 9px 22px; border-radius: 999px; font-size: 15px; }
+  .mode-btn.active { background: linear-gradient(180deg, #ffd166, #ffb703); color: #3a2a00; border: none; }
+  #mode-blurb { font-size: 13px; color: #93a4cf; min-height: 18px; }
+  #level-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; margin: 14px 0 4px; }
+  .level-btn { padding: 8px 4px 7px; border-radius: 13px; font-size: 13px; line-height: 1.25; }
+  .level-btn .num { font-size: 18px; font-weight: 800; display: block; }
+  .level-btn .stars { color: #ffd166; font-size: 12px; letter-spacing: 2px; }
+  .level-btn.selected { outline: 3px solid #ffd166; background: rgba(255,209,102,.22); }
+  .level-btn.locked { opacity: .4; }
+  #howto { font-size: 13px; color: #93a4cf; margin-top: 12px; }
+  #howto b { color: #e6ebff; }
+  .big-stars { font-size: 52px; letter-spacing: 10px; color: #ffd166; text-shadow: 0 4px 18px rgba(255,183,3,.45); line-height: 1.1; }
+  .big-stars .dim { color: rgba(255,255,255,.18); text-shadow: none; }
+  #result-lines { font-size: 16px; line-height: 1.65; color: #e6ebff; }
+  #result-lines b { color: #ffd166; }
+  #footer { width: min(1240px, 100%); display: flex; align-items: center; gap: 10px; min-height: 38px; }
+  #found-label { font-size: 12px; letter-spacing: 1.4px; color: #93a4cf; font-weight: 700; white-space: nowrap; }
+  #found-chips { display: flex; gap: 7px; overflow-x: auto; flex: 1; padding: 2px; scrollbar-width: none; }
+  .chip {
+    white-space: nowrap; font-size: 13px; font-weight: 600; background: rgba(6,214,160,.16); border: 1px solid rgba(6,214,160,.55); color: #b8ffe9;
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .chip.pending { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); color: #8fa0c8; }
+  #keys-hint { font-size: 12.5px; color: #7286b3; white-space: nowrap; }
+  #toast {
+    position: absolute; left: 50%; top: 18px; transform: translateX(-50%);
+    background: rgba(10,16,36,.88); border: 1px solid rgba(255,209,102,.6); color: #ffe9b0;
+    font-weight: 700; font-size: 16px; padding: 9px 22px; border-radius: 999px;
+    z-index: 6; pointer-events: none; opacity: 0; transition: opacity .25s;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <div id="logo">🏮</div>
+    <div id="title-block">
+      <h1>Twin Lantern <span class="gold">Harbor</span></h1>
+      <p>Spot the difference between the twin pictures</p>
+    </div>
+    <div id="level-banner">
+      <div id="level-name">Level 1 · Dawn Harbor</div>
+      <div id="level-sub">5 differences hiding in plain sight</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="stat" id="stat-remaining"><div class="label">🔍 STILL TO FIND</div><div class="value" id="hud-remaining">5</div></div>
+    <div class="stat"><div class="label">SCORE</div><div class="value" id="hud-score">0</div></div>
+    <div class="stat" id="stat-combo"><div class="label">COMBO</div><div class="value" id="hud-combo">—</div></div>
+    <div class="stat" id="stat-timer"><div class="label">TIME</div><div class="value" id="hud-timer">2:30</div></div>
+    <div class="spacer"></div>
+    <button id="btn-hint" title="Hint (H)">💡 Hint ×3</button>
+    <button id="btn-pause" title="Pause (P)">⏸ Pause</button>
+    <button id="btn-restart" title="Restart level (R)">↻ Restart</button>
+    <button id="btn-menu" title="Level menu">☰ Levels</button>
+    <button id="btn-sound" title="Sound on/off">🔊</button>
+  </div>
+  <div id="timer-track"><div id="timer-fill"></div></div>
+
+  <div id="stage">
+    <canvas id="game-canvas" width="1200" height="540"></canvas>
+    <div id="toast"></div>
+
+    <div class="overlay" id="menu-overlay">
+      <div class="card" id="menu-card">
+        <h2>🏮 Twin Lantern <span class="gold">Harbor</span></h2>
+        <p>Every place here exists twice — but the twin picture is hiding changes:
+           a recoloured roof, a vanished cat, a sail that grew a stripe.
+           Click a difference on <b>either</b> picture to mark it.</p>
+        <div id="mode-row">
+          <button class="mode-btn active" id="mode-timed">⏱ Timed</button>
+          <button class="mode-btn" id="mode-relaxed">☕ Relaxed</button>
+        </div>
+        <div id="mode-blurb">Beat the clock. Wrong clicks cost 5 seconds.</div>
+        <div id="level-grid"></div>
+        <div class="row"><button class="primary" id="btn-play">▶ Play Level 1</button></div>
+        <div id="howto"><b>Mouse / touch</b> click to mark · <b>Arrows + Enter</b> keyboard reticle ·
+          <b>Tab</b> swap picture · <b>H</b> hint · <b>P</b> pause · <b>R</b> restart</div>
+      </div>
+    </div>
+
+    <div class="overlay" id="pause-overlay" hidden>
+      <div class="card">
+        <h2>⏸ Paused</h2>
+        <p>The twin pictures are covered — no peeking while the clock rests.</p>
+        <div class="row">
+          <button class="primary" id="btn-resume">▶ Resume</button>
+          <button id="btn-pause-restart">↻ Restart level</button>
+          <button id="btn-pause-menu">☰ Levels</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="won-overlay" hidden>
+      <div class="card">
+        <div class="big-stars" id="won-stars">★★★</div>
+        <h2>🎉 <span class="gold" id="won-title">Harbor Cleared!</span></h2>
+        <div id="result-lines"></div>
+        <div class="row">
+          <button class="primary" id="btn-next">Next Level ▶</button>
+          <button id="btn-won-replay">↻ Replay</button>
+          <button id="btn-won-menu">☰ Levels</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="lost-overlay" hidden>
+      <div class="card">
+        <h2>⏰ <span class="gold">Out of Time</span></h2>
+        <p id="lost-text">The remaining differences are circled in gold. Study them, then try again.</p>
+        <div class="row">
+          <button class="primary" id="btn-retry">↻ Try Again</button>
+          <button id="btn-lost-menu">☰ Levels</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div id="found-label">FOUND</div>
+    <div id="found-chips"></div>
+    <div id="keys-hint">Click either picture · H hint · P pause · R restart</div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
