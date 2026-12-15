@@ -1,5 +1,12 @@
 # 🏮 Twin Lantern Harbor — Spot the Difference
 
+[![make.fun](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/ELGANTENG/twin-lantern-harbor/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/ELGANTENG/twin-lantern-harbor/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+
+Built for the [make.fun spot-the-difference bounty](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400).
+
+
 Every place in Twin Lantern Harbor exists twice — but the twin picture is
 hiding changes. A roof changed colour. A cat vanished. A sail grew a stripe.
 A cloud started raining. Find them all before the clock runs out!
